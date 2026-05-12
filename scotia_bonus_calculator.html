@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Bonos · Proyecto Scotiabank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #f0f0f0;
+    --bg-input: #f5fdf8;
+    --text: #7a7a7a;
+    --text-muted: #aaa;
+    --text-soft: #bbb;
+    --border: #dde8e4;
+    --border-strong: #eef5f2;
+    --primary: #00734D;
+    --primary-soft: #f0faf5;
+    --accent: #00BE7D;
+    --accent-soft: #e8f8f2;
+    --success: #2D5F3F;
+    --success-soft: #e8f0ea;
+    --warning: #e67e22;
+    --warning-soft: #fef9e7;
+    --danger: #e74c3c;
+    --danger-soft: #fdecea;
+    --serif: 'Open Sans', 'Georgia', 'Times New Roman', serif;
+    --sans: 'Roboto', system-ui, -apple-system, sans-serif;
+    --mono: 'Courier New', monospace;
+    --radius: 10px;
+    --radius-lg: 10px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 2px 16px rgba(0,0,0,.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 400;
+    min-height: 100vh;
+    padding: 32px 24px 64px;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  /* ===== Header ===== */
+  header {
+    background: #fff;
+    border-bottom: 4px solid var(--accent);
+    padding: 16px 36px;
+    margin-bottom: 36px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--primary);
+  }
+
+  .subtitle {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 640px;
+    line-height: 1.5;
+  }
+
+  /* ===== Sections ===== */
+  section {
+    margin-bottom: 36px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 500;
+    font-variation-settings: "opsz" 36;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  h2 .num {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0;
+  }
+
+  .section-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 520px;
+  }
+
+  /* ===== Card ===== */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 2px 16px rgba(0,0,0,.07);
+  }
+
+  /* ===== Preset buttons ===== */
+  .presets {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .preset-btn {
+    padding: 6px 16px;
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    transition: all .2s;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .preset-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .preset-btn .small {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-left: 6px;
+  }
+
+  .preset-btn.active .small {
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* ===== Form ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .field input[type="number"],
+  .field input[type="date"],
+  .field input[type="text"],
+  .field select {
+    padding: 5px 8px;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    background: transparent;
+    transition: border-color .2s;
+    width: 100%;
+  }
+
+  .field input[type="text"] {
+    font-family: var(--sans);
+    font-weight: 400;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,190,125,.12);
+    background: #fff;
+  }
+
+  .field .hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .help-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: help;
+    font-family: var(--mono);
+  }
+
+  /* ===== Participants table ===== */
+  .participants-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+  }
+
+  .participants-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .participants-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .participants-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .participants-table input,
+  .participants-table select {
+    padding: 5px 8px;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    background: transparent;
+    width: 100%;
+    transition: border-color .2s;
+  }
+
+  .participants-table input[type="number"] {
+    font-family: var(--mono);
+  }
+
+  .participants-table input:hover,
+  .participants-table select:hover {
+    background: var(--bg-subtle);
+  }
+
+  .participants-table input:focus,
+  .participants-table select:focus {
+    outline: none;
+    background: white;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,190,125,.12);
+  }
+
+  .role-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: var(--mono);
+  }
+
+  .role-tag.dev { background: var(--primary-soft); color: var(--primary); }
+  .role-tag.sc { background: var(--accent-soft); color: var(--accent); }
+  .role-tag.pm { background: var(--warning-soft); color: var(--warning); }
+  .role-tag.apoyo { background: var(--bg-subtle); color: var(--text-muted); }
+
+  .btn-icon {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+
+  .btn-icon:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 6px 16px;
+    border-radius: 30px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+    border: 2px solid #dde8e4;
+    background: #fff;
+    color: var(--text);
+  }
+
+  .btn:hover {
+    border-color: var(--accent);
+    color: var(--primary);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #00a86d;
+    border-color: #00a86d;
+  }
+
+  .btn-secondary {
+    background: var(--bg-card);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px dashed var(--border-strong);
+  }
+
+  .btn-ghost:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    border-style: solid;
+    background: var(--primary-soft);
+  }
+
+  /* ===== KPI cards ===== */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi {
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+
+  .kpi.highlight {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .kpi.highlight .kpi-label {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .kpi-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .kpi.highlight .kpi-value { color: white; }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-family: var(--sans);
+  }
+
+  .kpi.highlight .kpi-sub {
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* ===== Results table ===== */
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .results-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 12px 8px;
+    border-bottom: 2px solid var(--border-strong);
+  }
+
+  .results-table th.right {
+    text-align: right;
+  }
+
+  .results-table td {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .results-table td.num {
+    font-family: var(--mono);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .results-table tr.total td {
+    border-top: 2px solid var(--border-strong);
+    border-bottom: none;
+    font-weight: 600;
+    padding-top: 14px;
+  }
+
+  .results-table .bonus-cell {
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .results-table tr.capped .bonus-cell {
+    color: var(--warning);
+    position: relative;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+    font-family: var(--serif);
+    font-size: 18px;
+    font-style: italic;
+  }
+
+  /* ===== Warnings / alerts ===== */
+  .alert {
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    font-size: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .alert.warning {
+    background: var(--warning-soft);
+    border-left: 3px solid var(--warning);
+    color: #7A5612;
+  }
+
+  .alert.success {
+    background: var(--success-soft);
+    border-left: 3px solid var(--success);
+    color: var(--success);
+  }
+
+  .alert.danger {
+    background: var(--danger-soft);
+    border-left: 3px solid var(--danger);
+    color: var(--danger);
+  }
+
+  .alert-icon {
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+
+  /* ===== Cap toggle ===== */
+  .cap-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    background: var(--bg-subtle);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch input { display: none; }
+
+  .switch-slider {
+    width: 38px;
+    height: 20px;
+    background: var(--border-strong);
+    border-radius: 20px;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  .switch-slider::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+
+  .switch input:checked + .switch-slider {
+    background: var(--accent);
+  }
+
+  .switch input:checked + .switch-slider::after {
+    transform: translateX(18px);
+  }
+
+  /* ===== Documentation ===== */
+  .docs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .doc-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .doc-summary {
+    padding: 18px 22px;
+    cursor: pointer;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none;
+    transition: background 0.15s ease;
+  }
+
+  .doc-summary::-webkit-details-marker { display: none; }
+
+  .doc-summary:hover {
+    background: var(--bg-subtle);
+  }
+
+  .doc-summary::after {
+    content: '+';
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--accent);
+    transition: transform 0.2s ease;
+  }
+
+  details[open] .doc-summary::after {
+    transform: rotate(45deg);
+  }
+
+  .doc-content {
+    padding: 0 22px 22px;
+    color: var(--text);
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  .doc-content p {
+    margin-bottom: 12px;
+  }
+
+  .doc-content ul {
+    padding-left: 22px;
+    margin-bottom: 12px;
+  }
+
+  .doc-content li {
+    margin-bottom: 6px;
+  }
+
+  .doc-content code {
+    font-family: var(--mono);
+    background: var(--bg-subtle);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  .doc-content .formula {
+    font-family: var(--mono);
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    margin: 12px 0;
+    font-size: 14px;
+    font-weight: 500;
+    overflow-x: auto;
+  }
+
+  .doc-content strong {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+
+  .doc-table th,
+  .doc-table td {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .doc-table th {
+    background: var(--bg-subtle);
+    font-weight: 600;
+  }
+
+  .doc-table td.num {
+    font-family: var(--mono);
+    text-align: right;
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  footer .ornament {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 680px) {
+    body { padding: 20px 14px 40px; }
+    h1 { font-size: 32px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .participants-table { font-size: 13px; }
+    .kpi-value { font-size: 22px; }
+  }
+
+  /* ===== Print ===== */
+  @media print {
+    body { background: white; padding: 0; }
+    .no-print { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+    details { break-inside: avoid; }
+  }
+
+  /* Tooltip for help icons */
+  .help-icon { position: relative; }
+  .help-icon[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: white;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-weight: 400;
+    white-space: normal;
+    width: max-content;
+    max-width: 280px;
+    z-index: 100;
+    line-height: 1.4;
+    font-family: var(--sans);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="eyebrow">Operaciones · Bonos por eficiencia</div>
+    <h1>Calculadora de Bonos · Scotiabank</h1>
+    <p class="subtitle">Herramienta de cálculo para los bonos Q2–Q4 2026. Ajusta los parámetros de la fase, agrega participantes con los procesos en que contribuyeron sustantivamente (≥15%), y revisa el reparto en tiempo real.</p>
+  </header>
+
+  <!-- ===== SECTION 1: PRESETS + PARAMS ===== -->
+  <section>
+    <div class="section-header">
+      <h2><span class="num">01</span>Parámetros de la fase</h2>
+      <div class="section-desc">Elegí un preset o personalizá los valores. El cálculo se actualiza en vivo.</div>
+    </div>
+
+    <div class="presets no-print">
+      <button class="preset-btn" data-preset="peru">Perú <span class="small">2 elegibles</span></button>
+      <button class="preset-btn" data-preset="mexico">México F2 <span class="small">4 elegibles</span></button>
+      <button class="preset-btn" data-preset="canada">Canadá <span class="small">TBD</span></button>
+      <button class="preset-btn" data-preset="custom">Personalizado</button>
+    </div>
+
+    <div class="card">
+      <div class="form-grid">
+        <div class="field">
+          <label>
+            Pool máximo (CLP)
+            <span class="help-icon" data-tooltip="Monto total a repartir si la fase cierra en el objetivo máximo de adelanto. Se fija al inicio de la fase y no depende de cuántas personas participen.">?</span>
+          </label>
+          <input type="number" id="pool_max" min="0" step="100000" value="5040000">
+          <span class="hint">Pool si se alcanza el objetivo máximo</span>
+        </div>
+
+        <div class="field">
+          <label>
+            Procesos totales
+            <span class="help-icon" data-tooltip="Cantidad total de procesos del proyecto en esta fase. Define el techo de participación de los roles transversales (SC, PM).">?</span>
+          </label>
+          <input type="number" id="total_processes" min="1" value="28">
+          <span class="hint">Total de procesos en la fase</span>
+        </div>
+
+        <div class="field">
+          <label>
+            Cantidad de equipos
+            <span class="help-icon" data-tooltip="Número de equipos de trabajo. El máximo natural de procesos por dev se calcula como procesos / equipos.">?</span>
+          </label>
+          <input type="number" id="teams" min="1" value="3">
+          <span class="hint">Máx por dev = procesos / equipos</span>
+        </div>
+
+        <div class="field">
+          <label>
+            Fecha planificada
+            <span class="help-icon" data-tooltip="Fecha oficial de término del desarrollo según contrato/plan original.">?</span>
+          </label>
+          <input type="date" id="planned_date" value="2026-08-28">
+          <span class="hint">Fecha oficial de cierre</span>
+        </div>
+
+        <div class="field">
+          <label>
+            Fecha real de cierre
+            <span class="help-icon" data-tooltip="Fecha en que efectivamente se cerró la fase (con validación del cliente).">?</span>
+          </label>
+          <input type="date" id="actual_date" value="2026-08-21">
+          <span class="hint">Cierre efectivo (validado)</span>
+        </div>
+
+        <div class="field">
+          <label>
+            Umbral mínimo (días hábiles)
+            <span class="help-icon" data-tooltip="Mínimo de días de adelanto para activar el bono. Bajo este umbral, el pool es cero.">?</span>
+          </label>
+          <input type="number" id="min_threshold" min="1" value="2">
+          <span class="hint">Adelanto mínimo para activar el bono</span>
+        </div>
+
+        <div class="field">
+          <label>
+            Objetivo máximo (días hábiles)
+            <span class="help-icon" data-tooltip="Días de adelanto necesarios para liberar el 100% del pool. Adelantos mayores no escalan más.">?</span>
+          </label>
+          <input type="number" id="max_target" min="2" value="10">
+          <span class="hint">Adelanto que libera el 100%</span>
+        </div>
+
+        <div class="field">
+          <label>
+            % pool en umbral mínimo
+            <span class="help-icon" data-tooltip="Porcentaje del pool máximo que se libera al cierre en el umbral mínimo. Default 15%.">?</span>
+          </label>
+          <input type="number" id="min_pool_pct" min="0" max="100" step="1" value="15">
+          <span class="hint">Piso del pool (Q1 usó 11%, propuesta 15%)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: PARTICIPANTS ===== -->
+  <section>
+    <div class="section-header">
+      <h2><span class="num">02</span>Participantes</h2>
+      <div class="section-desc">Listá solo personas elegibles al bono. Procesos = donde la persona aportó ≥15% de las tareas.</div>
+    </div>
+
+    <div class="card">
+      <table class="participants-table">
+        <thead>
+          <tr>
+            <th style="width: 28%">Nombre</th>
+            <th style="width: 18%">Rol</th>
+            <th style="width: 14%">Procesos ≥15%</th>
+            <th style="width: 10%">Máx natural</th>
+            <th style="width: 8%">F. proc.</th>
+            <th style="width: 8%">F. rol</th>
+            <th style="width: 10%">Peso</th>
+            <th style="width: 4%" class="no-print"></th>
+          </tr>
+        </thead>
+        <tbody id="participants-body">
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+
+      <div class="btn-row no-print">
+        <button class="btn btn-ghost" id="btn-add">+ Agregar persona</button>
+        <button class="btn btn-secondary" id="btn-add-devs">Cargar devs del preset</button>
+        <button class="btn btn-secondary" id="btn-clear-people">Vaciar lista</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: OPTIONS ===== -->
+  <section>
+    <div class="cap-row no-print">
+      <label class="switch">
+        <input type="checkbox" id="cap_enabled">
+        <span class="switch-slider"></span>
+        <span><strong>Aplicar cap individual</strong></span>
+      </label>
+      <div class="field" style="flex: 1; min-width: 220px;">
+        <input type="number" id="cap_amount" min="0" step="50000" value="600000" disabled>
+      </div>
+      <span class="hint" style="color: var(--text-muted); font-size: 12.5px;">Si el cálculo supera el cap, se limita y el remanente queda no distribuido.</span>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: RESULTS ===== -->
+  <section>
+    <div class="section-header">
+      <h2><span class="num">03</span>Resultado del cálculo</h2>
+      <div class="section-desc">Distribución del pool activado entre los participantes elegibles.</div>
+    </div>
+
+    <div id="alerts-container"></div>
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Días hábiles adelantados</div>
+        <div class="kpi-value" id="kpi-days">—</div>
+        <div class="kpi-sub" id="kpi-days-sub">vs. fecha planificada</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">% pool activado</div>
+        <div class="kpi-value" id="kpi-pct">—</div>
+        <div class="kpi-sub" id="kpi-pct-sub">del pool máximo</div>
+      </div>
+      <div class="kpi highlight">
+        <div class="kpi-label">Pool activado total</div>
+        <div class="kpi-value" id="kpi-pool">—</div>
+        <div class="kpi-sub" id="kpi-pool-sub">a repartir</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Suma de pesos</div>
+        <div class="kpi-value" id="kpi-weights">—</div>
+        <div class="kpi-sub">divisor del reparto</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Persona</th>
+            <th>Rol</th>
+            <th class="right">Procesos</th>
+            <th class="right">Peso</th>
+            <th class="right">% del pool</th>
+            <th class="right">Bono líquido CLP</th>
+          </tr>
+        </thead>
+        <tbody id="results-body">
+          <tr><td colspan="6" class="empty-state">Agregá participantes para ver el reparto</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="btn-row no-print" style="margin-top: 16px;">
+      <button class="btn btn-primary" onclick="window.print()">⎙ Imprimir / Exportar PDF</button>
+      <button class="btn btn-secondary" id="btn-reset">Resetear todo</button>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: DOCUMENTATION ===== -->
+  <section>
+    <div class="section-header">
+      <h2><span class="num">04</span>Documentación</h2>
+      <div class="section-desc">Qué significa cada parámetro, por qué se eligió y cómo se calcula todo.</div>
+    </div>
+
+    <div class="docs-grid">
+
+      <details class="doc-item" open>
+        <summary class="doc-summary">Principios del bono</summary>
+        <div class="doc-content">
+          <p>El bono Scotiabank Q2–Q4 se construye sobre tres principios:</p>
+          <ul>
+            <li><strong>Pool fijo por fase.</strong> El monto total se define al inicio y no escala con la cantidad de personas. Esto mantiene predictibilidad financiera y evita inflar el bono cuando entran cabezas extra.</li>
+            <li><strong>Activación por cierre anticipado con calidad.</strong> El pool se activa solo si la fase cierra antes de la fecha planificada, dentro del budget ajustado y con calidad validada por el cliente y su CSM.</li>
+            <li><strong>Distribución por contribución sustantiva.</strong> No premia esfuerzo ni horas, premia procesos donde la persona participó realmente (≥15% de tareas).</li>
+          </ul>
+          <p>El sistema absorbe naturalmente los holds, rotaciones entre fases y apoyos cruzados, porque todo depende de la contribución real medida en ClickUp.</p>
+        </div>
+      </details>
+
+      <details class="doc-item">
+        <summary class="doc-summary">Cómo se calculan los días hábiles adelantados</summary>
+        <div class="doc-content">
+          <p>Se cuentan los días hábiles (Lun–Vie) entre la fecha real de cierre y la fecha planificada. Si la fecha real es <strong>anterior</strong> a la planificada, el resultado es positivo (adelanto). Si es <strong>posterior</strong>, es negativo (atraso) y el bono no se activa.</p>
+          <p>Ejemplo: planificada Vie 28 ago, real Vie 21 ago → 5 días hábiles adelantado (Mon-Vie de la semana intermedia).</p>
+          <p><strong>Importante:</strong> los feriados no se descuentan automáticamente. Si una fase corre sobre un feriado relevante, ajustar el conteo manualmente.</p>
+        </div>
+      </details>
+
+      <details class="doc-item">
+        <summary class="doc-summary">Fórmula del pool activado</summary>
+        <div class="doc-content">
+          <p>Entre el umbral mínimo (default 2 días → 15% del pool) y el objetivo máximo (default 10 días → 100%), el pool escala de forma lineal:</p>
+          <div class="formula">Pool activado = Pool máx × [ 15% + (días − 2) / 8 × 85% ]</div>
+          <p>Desglose:</p>
+          <ul>
+            <li><code>15%</code> es el piso del pool (lo que paga el umbral mínimo)</li>
+            <li><code>(días − 2) / 8</code> es la proporción del recorrido entre umbral mínimo y objetivo máximo</li>
+            <li><code>85%</code> es el rango entre piso (15%) y techo (100%)</li>
+          </ul>
+          <p>Bajo el umbral mínimo, el pool es <strong>cero</strong>. Sobre el objetivo máximo, queda fijo en <strong>100%</strong>.</p>
+          <table class="doc-table">
+            <tr><th>Días adelantado</th><th class="num">% pool</th><th class="num">Pool sobre $5.04M</th></tr>
+            <tr><td>2</td><td class="num">15.00%</td><td class="num">$756.000</td></tr>
+            <tr><td>5</td><td class="num">46.88%</td><td class="num">$2.362.500</td></tr>
+            <tr><td>8</td><td class="num">78.75%</td><td class="num">$3.969.000</td></tr>
+            <tr><td>10+</td><td class="num">100.00%</td><td class="num">$5.040.000</td></tr>
+          </table>
+        </div>
+      </details>
+
+      <details class="doc-item">
+        <summary class="doc-summary">Procesos sustantivos (≥15%)</summary>
+        <div class="doc-content">
+          <p>Una persona se considera <strong>participante sustantivo</strong> en un proceso si su contribución medida en tareas (vía ClickUp) representa al menos un 15% del total de tareas del proceso.</p>
+          <p>El umbral del 15% busca un equilibrio:</p>
+          <ul>
+            <li>Bajo, para no excluir contribuciones reales pero parciales</li>
+            <li>Alto, para evitar contar apariciones marginales (1 task aislada en un proceso de 20 tasks)</li>
+          </ul>
+          <p>La validación se hace al cierre de cada fase por Tech Lead + PM + SC, usando ClickUp como única fuente de verdad.</p>
+        </div>
+      </details>
+
+      <details class="doc-item">
+        <summary class="doc-summary">Máximo natural de procesos por persona</summary>
+        <div class="doc-content">
+          <p>El máximo de procesos que una persona puede tener depende de su rol:</p>
+          <ul>
+            <li><strong>Developer:</strong> máximo = <code>procesos totales / cantidad de equipos</code>. Refleja que un dev trabaja típicamente dentro de su equipo, no en todos los procesos de la fase.</li>
+            <li><strong>Solution Consultant y Project Manager:</strong> máximo = <code>procesos totales</code>. Por su rol transversal, ven todos los equipos.</li>
+            <li><strong>Apoyo cruzado:</strong> mismo máximo de dev (asume un equipo), con factor de rol reducido.</li>
+          </ul>
+          <p>Ejemplo México F2: 28 procesos / 3 equipos = 9.33 procesos máximo por dev. Para SC y PM el máximo es 28.</p>
+        </div>
+      </details>
+
+      <details class="doc-item">
+        <summary class="doc-summary">Factor de rol</summary>
+        <div class="doc-content">
+          <p>Multiplicador aplicado al peso de cada persona según su rol:</p>
+          <table class="doc-table">
+            <tr><th>Rol</th><th class="num">Factor</th><th>Razón</th></tr>
+            <tr><td>Developer full-time</td><td class="num">1.0</td><td>Rol focalizado en una fase</td></tr>
+            <tr><td>Solution Consultant</td><td class="num">0.7</td><td>Transversal, distribuye atención</td></tr>
+            <tr><td>Project Manager</td><td class="num">0.7</td><td>Transversal, gestión global</td></tr>
+            <tr><td>Apoyo cruzado</td><td class="num">0.5</td><td>Apoyo puntual desde fuera</td></tr>
+          </table>
+          <p>El factor 0.7 para transversales viene del acuerdo definido en la minuta interna del 8 de mayo. Permite que un SC o PM que participe en dos fases simultáneas pueda sumar más bono que un dev en una sola fase, reconociendo el rol transversal sin double-dipping injusto.</p>
+        </div>
+      </details>
+
+      <details class="doc-item">
+        <summary class="doc-summary">Cálculo del peso individual</summary>
+        <div class="doc-content">
+          <p>Para cada persona se calcula un peso que combina su contribución y su rol:</p>
+          <div class="formula">Peso = (Procesos sustantivos / Máximo natural) × Factor de rol</div>
+          <p>El primer término (factor de procesos) se capa en 1.0 si una persona supera su máximo natural (caso edge improbable).</p>
+        </div>
+      </details>
+
+      <details class="doc-item">
+        <summary class="doc-summary">Reparto del pool</summary>
+        <div class="doc-content">
+          <p>El pool activado se distribuye proporcionalmente al peso de cada persona dentro de la suma total de pesos:</p>
+          <div class="formula">Bono persona = Pool activado × (Peso persona / Suma de pesos)</div>
+          <p>Esto garantiza que <strong>la suma total de bonos = pool activado</strong>, sin sobrepago ni desperdicio (excepto cuando hay cap).</p>
+        </div>
+      </details>
+
+      <details class="doc-item">
+        <summary class="doc-summary">Cap individual (opcional)</summary>
+        <div class="doc-content">
+          <p>Si se activa el cap individual, cada bono se limita al monto del cap. Si el cálculo proporcional excede el cap, la persona recibe el cap y el remanente queda <strong>no distribuido</strong>.</p>
+          <p>Decisión abierta:</p>
+          <ul>
+            <li><strong>Sin cap:</strong> los top performers en fases largas pueden ganar más que el techo Q1 ($600k). Premia desempeño excepcional.</li>
+            <li><strong>Con cap:</strong> consistencia con Q1, pero introduce un techo arbitrario en fases más exigentes.</li>
+          </ul>
+          <p>La herramienta soporta ambos modos; la decisión final se discute con Cata y Felipe.</p>
+        </div>
+      </details>
+
+      <details class="doc-item">
+        <summary class="doc-summary">Casos especiales</summary>
+        <div class="doc-content">
+          <p><strong>Holds:</strong> el sistema los absorbe naturalmente. Si una persona estuvo en hold, completó menos procesos y su peso baja. Si en el hold se reasignó a otra fase, gana ahí proporcionalmente.</p>
+          <p><strong>Rotación entre fases:</strong> los pools son independientes. Una persona puede ganar en múltiples fases si tuvo contribución sustantiva en cada una.</p>
+          <p><strong>Devs no elegibles:</strong> simplemente no se listan en participantes. Su contribución a los procesos no afecta el cálculo del bono (los procesos siguen siendo los mismos del proyecto).</p>
+          <p><strong>Apoyos cruzados puntuales:</strong> agregar con rol "apoyo" (factor 0.5). El umbral del 15% por proceso evita que apariciones marginales generen bonos injustificados.</p>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="ornament">⁂</div>
+    <div>Calculadora de bonos · Operaciones Scotiabank · Q2–Q4 2026</div>
+    <div style="margin-top: 4px; font-size: 12px;">Herramienta interna · Mayo 2026</div>
+  </footer>
+
+</div>
+
+<script>
+// ===== State =====
+const PRESETS = {
+  peru: {
+    pool_max: 2400000,
+    total_processes: 38,
+    teams: 2,
+    planned_date: '2026-10-30',
+    actual_date: '2026-10-30',
+    eligible_devs: 2,
+  },
+  mexico: {
+    pool_max: 5040000,
+    total_processes: 28,
+    teams: 3,
+    planned_date: '2026-08-28',
+    actual_date: '2026-08-28',
+    eligible_devs: 4,
+  },
+  canada: {
+    pool_max: 6240000,
+    total_processes: 30,
+    teams: 4,
+    planned_date: '2026-12-31',
+    actual_date: '2026-12-31',
+    eligible_devs: 6,
+  },
+  custom: null,
+};
+
+const ROLE_DATA = {
+  dev:    { factor: 1.0, label: 'Dev',   maxIsTotal: false },
+  sc:     { factor: 0.7, label: 'SC',    maxIsTotal: true  },
+  pm:     { factor: 0.7, label: 'PM',    maxIsTotal: true  },
+  apoyo:  { factor: 0.5, label: 'Apoyo', maxIsTotal: false },
+};
+
+let state = {
+  pool_max: 5040000,
+  total_processes: 28,
+  teams: 3,
+  planned_date: '2026-08-28',
+  actual_date: '2026-08-21',
+  min_threshold: 2,
+  max_target: 10,
+  min_pool_pct: 15,
+  cap_enabled: false,
+  cap_amount: 600000,
+  participants: [],
+  activePreset: 'mexico',
+};
+
+// ===== Helpers =====
+function businessDaysAdvance(planned, actual) {
+  if (!planned || !actual) return 0;
+  const p = new Date(planned + 'T00:00:00');
+  const a = new Date(actual + 'T00:00:00');
+  if (isNaN(p) || isNaN(a)) return 0;
+  if (p.getTime() === a.getTime()) return 0;
+  const sign = a < p ? 1 : -1;
+  const [start, end] = a < p ? [a, p] : [p, a];
+  let count = 0;
+  const cur = new Date(start);
+  while (cur < end) {
+    const day = cur.getDay();
+    if (day !== 0 && day !== 6) count++;
+    cur.setDate(cur.getDate() + 1);
+  }
+  return count * sign;
+}
+
+function fmtCLP(n) {
+  if (!isFinite(n)) return '—';
+  return '$' + Math.round(n).toLocaleString('es-CL');
+}
+
+function fmt(n, digits = 3) {
+  if (!isFinite(n)) return '—';
+  return Number(n).toFixed(digits);
+}
+
+function fmtPct(n, digits = 2) {
+  if (!isFinite(n)) return '—';
+  return (n * 100).toFixed(digits) + '%';
+}
+
+function uid() {
+  return Math.random().toString(36).slice(2, 9);
+}
+
+// ===== Calculation =====
+function calculate() {
+  const days = businessDaysAdvance(state.planned_date, state.actual_date);
+  const minPct = state.min_pool_pct / 100;
+
+  let factor = 0;
+  if (days >= state.max_target) {
+    factor = 1;
+  } else if (days >= state.min_threshold) {
+    const range = state.max_target - state.min_threshold;
+    const prop = range > 0 ? (days - state.min_threshold) / range : 1;
+    factor = minPct + prop * (1 - minPct);
+  } else {
+    factor = 0;
+  }
+
+  const pool_activated = state.pool_max * factor;
+  const max_per_dev = state.teams > 0 ? state.total_processes / state.teams : state.total_processes;
+
+  const enriched = state.participants.map(p => {
+    const role = ROLE_DATA[p.role] || ROLE_DATA.dev;
+    const max = role.maxIsTotal ? state.total_processes : max_per_dev;
+    const f_proc = max > 0 ? Math.min(p.processes / max, 1) : 0;
+    const f_role = role.factor;
+    const weight = f_proc * f_role;
+    return { ...p, max, f_proc, f_role, weight };
+  });
+
+  const total_weight = enriched.reduce((s, p) => s + p.weight, 0);
+
+  let withBonus = enriched.map(p => ({
+    ...p,
+    rawBonus: total_weight > 0 ? pool_activated * (p.weight / total_weight) : 0,
+  }));
+
+  // Apply cap
+  let totalCapped = 0;
+  withBonus = withBonus.map(p => {
+    const capped = state.cap_enabled && p.rawBonus > state.cap_amount;
+    const bonus = capped ? state.cap_amount : p.rawBonus;
+    if (capped) totalCapped += (p.rawBonus - bonus);
+    return { ...p, bonus, capped };
+  });
+
+  const totalBonus = withBonus.reduce((s, p) => s + p.bonus, 0);
+
+  return {
+    days, factor, pool_activated, max_per_dev,
+    participants: withBonus,
+    total_weight, totalBonus, totalCapped,
+  };
+}
+
+// ===== Rendering =====
+function render() {
+  const r = calculate();
+
+  // KPIs
+  const daysEl = document.getElementById('kpi-days');
+  const daysSubEl = document.getElementById('kpi-days-sub');
+  daysEl.textContent = r.days;
+  if (r.days >= state.max_target) {
+    daysSubEl.textContent = '✓ objetivo máximo alcanzado';
+    daysSubEl.style.color = 'var(--success)';
+  } else if (r.days >= state.min_threshold) {
+    daysSubEl.textContent = `entre umbral (${state.min_threshold}) y objetivo (${state.max_target})`;
+    daysSubEl.style.color = '';
+  } else if (r.days > 0) {
+    daysSubEl.textContent = `bajo umbral mínimo (${state.min_threshold} días)`;
+    daysSubEl.style.color = 'var(--warning)';
+  } else if (r.days < 0) {
+    daysSubEl.textContent = `atraso de ${Math.abs(r.days)} días`;
+    daysSubEl.style.color = 'var(--danger)';
+  } else {
+    daysSubEl.textContent = 'en fecha planificada';
+    daysSubEl.style.color = '';
+  }
+
+  document.getElementById('kpi-pct').textContent = fmtPct(r.factor, 2);
+  document.getElementById('kpi-pool').textContent = fmtCLP(r.pool_activated);
+  document.getElementById('kpi-weights').textContent = fmt(r.total_weight, 3);
+
+  // Alerts
+  const alertsContainer = document.getElementById('alerts-container');
+  alertsContainer.innerHTML = '';
+
+  if (r.days < state.min_threshold && r.days >= 0 && state.participants.length > 0) {
+    alertsContainer.innerHTML += `
+      <div class="alert warning">
+        <span class="alert-icon">!</span>
+        <div>El adelanto (${r.days} días) está bajo el umbral mínimo de ${state.min_threshold} días. <strong>El bono no se activa.</strong></div>
+      </div>`;
+  }
+  if (r.days < 0) {
+    alertsContainer.innerHTML += `
+      <div class="alert danger">
+        <span class="alert-icon">×</span>
+        <div>La fecha real es <strong>posterior</strong> a la planificada (atraso de ${Math.abs(r.days)} días). El bono no se activa.</div>
+      </div>`;
+  }
+  if (r.totalCapped > 0) {
+    alertsContainer.innerHTML += `
+      <div class="alert warning">
+        <span class="alert-icon">⚠</span>
+        <div>${fmtCLP(r.totalCapped)} quedaron <strong>no distribuidos</strong> por aplicación del cap individual (${state.participants.filter(p => p).length > 0 ? `cap de ${fmtCLP(state.cap_amount)}` : ''}).</div>
+      </div>`;
+  }
+  if (r.factor === 1 && state.participants.length > 0) {
+    alertsContainer.innerHTML += `
+      <div class="alert success">
+        <span class="alert-icon">✓</span>
+        <div>Cierre en el objetivo máximo (≥${state.max_target} días). <strong>100% del pool activado.</strong></div>
+      </div>`;
+  }
+
+  // Participants rows
+  renderParticipantRows(r.participants);
+
+  // Results table
+  const tbody = document.getElementById('results-body');
+  if (r.participants.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Agregá participantes para ver el reparto</td></tr>`;
+    return;
+  }
+
+  if (r.pool_activated === 0) {
+    tbody.innerHTML = r.participants.map(p => `
+      <tr>
+        <td>${escapeHtml(p.name) || '<em style="color: var(--text-muted);">Sin nombre</em>'}</td>
+        <td><span class="role-tag ${p.role}">${ROLE_DATA[p.role].label}</span></td>
+        <td class="num">${p.processes}</td>
+        <td class="num">${fmt(p.weight)}</td>
+        <td class="num">—</td>
+        <td class="num bonus-cell">$0</td>
+      </tr>
+    `).join('') + `
+      <tr class="total">
+        <td colspan="5"><strong>Total repartido</strong></td>
+        <td class="num bonus-cell">$0</td>
+      </tr>
+    `;
+    return;
+  }
+
+  const sorted = [...r.participants].sort((a, b) => b.bonus - a.bonus);
+  tbody.innerHTML = sorted.map(p => {
+    const pct = r.pool_activated > 0 ? (p.bonus / r.pool_activated) : 0;
+    return `
+      <tr class="${p.capped ? 'capped' : ''}">
+        <td>${escapeHtml(p.name) || '<em style="color: var(--text-muted);">Sin nombre</em>'}</td>
+        <td><span class="role-tag ${p.role}">${ROLE_DATA[p.role].label}</span></td>
+        <td class="num">${p.processes}</td>
+        <td class="num">${fmt(p.weight)}</td>
+        <td class="num">${fmtPct(pct, 1)}</td>
+        <td class="num bonus-cell">${fmtCLP(p.bonus)}${p.capped ? ' ⚐' : ''}</td>
+      </tr>
+    `;
+  }).join('') + `
+    <tr class="total">
+      <td colspan="5"><strong>Total repartido</strong></td>
+      <td class="num bonus-cell">${fmtCLP(r.totalBonus)}</td>
+    </tr>
+  `;
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  return s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+}
+
+function renderParticipantRows(enriched) {
+  const tbody = document.getElementById('participants-body');
+  if (state.participants.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="padding: 32px; text-align: center; color: var(--text-muted); font-style: italic; font-family: var(--serif);">No hay participantes — usá los botones de abajo</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = state.participants.map((p, i) => {
+    const enrichedP = enriched[i] || {};
+    return `
+      <tr data-id="${p.id}">
+        <td><input type="text" data-field="name" value="${escapeHtml(p.name)}" placeholder="Nombre"></td>
+        <td>
+          <select data-field="role">
+            <option value="dev" ${p.role === 'dev' ? 'selected' : ''}>Developer</option>
+            <option value="sc" ${p.role === 'sc' ? 'selected' : ''}>Solution Consultant</option>
+            <option value="pm" ${p.role === 'pm' ? 'selected' : ''}>Project Manager</option>
+            <option value="apoyo" ${p.role === 'apoyo' ? 'selected' : ''}>Apoyo cruzado</option>
+          </select>
+        </td>
+        <td><input type="number" data-field="processes" min="0" value="${p.processes}"></td>
+        <td class="num" style="font-family: var(--mono); font-size: 13px; color: var(--text-muted); padding: 0 8px;">${fmt(enrichedP.max, 2)}</td>
+        <td class="num" style="font-family: var(--mono); font-size: 13px; color: var(--text-muted); padding: 0 8px;">${fmt(enrichedP.f_proc, 3)}</td>
+        <td class="num" style="font-family: var(--mono); font-size: 13px; color: var(--text-muted); padding: 0 8px;">${fmt(enrichedP.f_role, 1)}</td>
+        <td class="num" style="font-family: var(--mono); font-size: 13px; color: var(--primary); font-weight: 600; padding: 0 8px;">${fmt(enrichedP.weight, 3)}</td>
+        <td class="no-print"><button class="btn-icon" data-action="remove" title="Eliminar">×</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ===== Event handlers =====
+function bindEvents() {
+  // Param fields
+  ['pool_max', 'total_processes', 'teams', 'min_threshold', 'max_target', 'min_pool_pct', 'cap_amount'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('blur', e => {
+      state[id] = parseFloat(e.target.value) || 0;
+      render();
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        state[id] = parseFloat(e.target.value) || 0;
+        render();
+      }
+    });
+  });
+
+  ['planned_date', 'actual_date'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('blur', e => {
+      state[id] = e.target.value;
+      render();
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        state[id] = e.target.value;
+        render();
+      }
+    });
+  });
+
+  // Cap toggle
+  document.getElementById('cap_enabled').addEventListener('change', e => {
+    state.cap_enabled = e.target.checked;
+    document.getElementById('cap_amount').disabled = !e.target.checked;
+    render();
+  });
+
+  // Presets
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = btn.dataset.preset;
+      applyPreset(preset);
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
+    });
+  });
+
+  // Add person
+  document.getElementById('btn-add').addEventListener('click', () => {
+    state.participants.push({ id: uid(), name: '', role: 'dev', processes: 0 });
+    render();
+  });
+
+  document.getElementById('btn-add-devs').addEventListener('click', () => {
+    const preset = PRESETS[state.activePreset];
+    if (!preset) {
+      alert('Seleccioná un preset (Perú, México F2 o Canadá) primero.');
+      return;
+    }
+    for (let i = 0; i < preset.eligible_devs; i++) {
+      state.participants.push({
+        id: uid(),
+        name: `Dev ${String.fromCharCode(65 + state.participants.filter(p => p.role === 'dev').length)}`,
+        role: 'dev',
+        processes: 0,
+      });
+    }
+    // Add typical transversals if list is empty of them
+    const hasSC = state.participants.some(p => p.role === 'sc');
+    const hasPM = state.participants.some(p => p.role === 'pm');
+    if (!hasSC) state.participants.push({ id: uid(), name: 'SC1', role: 'sc', processes: 0 });
+    if (!hasPM) state.participants.push({ id: uid(), name: 'PM', role: 'pm', processes: 0 });
+    render();
+  });
+
+  document.getElementById('btn-clear-people').addEventListener('click', () => {
+    if (confirm('¿Vaciar la lista de participantes?')) {
+      state.participants = [];
+      render();
+    }
+  });
+
+  // Reset all
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (confirm('¿Resetear todos los valores?')) {
+      state.participants = [];
+      applyPreset('mexico');
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === 'mexico'));
+    }
+  });
+
+  // Participant edits (delegated)
+  document.getElementById('participants-body').addEventListener('blur', e => {
+    const tr = e.target.closest('tr');
+    if (!tr) return;
+    const id = tr.dataset.id;
+    const field = e.target.dataset.field;
+    if (!field) return;
+    const p = state.participants.find(x => x.id === id);
+    if (!p) return;
+    if (field === 'processes') {
+      p[field] = parseFloat(e.target.value) || 0;
+    } else {
+      p[field] = e.target.value;
+    }
+    render();
+  });
+
+  document.getElementById('participants-body').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const tr = e.target.closest('tr');
+      if (!tr) return;
+      const id = tr.dataset.id;
+      const field = e.target.dataset.field;
+      if (!field) return;
+      const p = state.participants.find(x => x.id === id);
+      if (!p) return;
+      if (field === 'processes') {
+        p[field] = parseFloat(e.target.value) || 0;
+      } else {
+        p[field] = e.target.value;
+      }
+      render();
+    }
+  });
+
+  document.getElementById('participants-body').addEventListener('change', e => {
+    if (e.target.dataset.field === 'role') {
+      const tr = e.target.closest('tr');
+      const id = tr.dataset.id;
+      const p = state.participants.find(x => x.id === id);
+      if (p) {
+        p.role = e.target.value;
+        render();
+      }
+    }
+  });
+
+  document.getElementById('participants-body').addEventListener('click', e => {
+    if (e.target.dataset.action === 'remove') {
+      const tr = e.target.closest('tr');
+      const id = tr.dataset.id;
+      state.participants = state.participants.filter(x => x.id !== id);
+      render();
+    }
+  });
+}
+
+function applyPreset(name) {
+  state.activePreset = name;
+  const preset = PRESETS[name];
+  if (!preset) return;
+  Object.assign(state, preset);
+  // Update inputs
+  ['pool_max', 'total_processes', 'teams'].forEach(k => {
+    document.getElementById(k).value = state[k];
+  });
+  document.getElementById('planned_date').value = state.planned_date;
+  document.getElementById('actual_date').value = state.actual_date;
+  render();
+}
+
+// ===== Init =====
+bindEvents();
+document.querySelector('[data-preset="mexico"]').classList.add('active');
+render();
+</script>
+
+</body>
+</html>
